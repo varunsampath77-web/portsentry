@@ -76,7 +76,7 @@
                 if (data.error) return alert("System Malfunction: " + data.error);
 
                 outputBlock.classList.remove('hidden');
-                downloadBtn.href = `http://127.0.0.1:5000/download/${data.report_file}`;
+                downloadBtn.href = `/download/${data.report_file}`;
 
                 if (data.scan_data.length === 0) {
                     tableRows.innerHTML = `<tr><td colspan="4" class="text-center py-4 text-slate-500">No high-risk vectors detected on base standard test ports.</td></tr>`;
