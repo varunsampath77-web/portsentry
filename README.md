@@ -1,3 +1,4 @@
+HEAD
 # PortSentry
 
 A Windows-based network intrusion detection tool that catches port-scanning
@@ -70,3 +71,5 @@ connects to those ports.
 Actively tested with both trap-port and rate-based detection confirmed
 working on Windows 11. Companion project to the USB Threat Detector as
 part of a broader endpoint + network security toolset.
+
+ 826a3c3ea01a89dc0d42718970658ab27bd34c8a

@@ -1,3 +1,5 @@
-portsentry_log.csv
-__pycache__/
-*.pyc
+Portsentry/
+├── portsentry.py
+├── README.md
+├── .gitignore
+└── portsentry_log.csv
