@@ -1,0 +1,494 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PortSentry — Real-Time Port Scan &amp; Honeypot Detector</title>
+  <meta name="description" content="PortSentry is a Windows-based network intrusion detection tool combining trap-port honeypots and psutil rate-based scan detection with live CSV logging." />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23141413'/%3E%3Crect x='10' y='10' width='12' height='12' rx='2' fill='%230f766e'/%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="site-header" id="top">
+    <div class="container header-inner">
+      <a href="#top" class="brand" id="nav-brand">
+        <span class="brand-mark" aria-hidden="true"></span>
+        <span class="brand-name">PortSentry</span>
+        <span class="brand-tag">WIN11 / PY3</span>
+      </a>
+      <nav class="nav-links" aria-label="Primary navigation">
+        <a href="#simulator" id="nav-simulator">Simulator</a>
+        <a href="#architecture" id="nav-architecture">Architecture</a>
+        <a href="#logs" id="nav-logs">Log Inspector</a>
+        <a href="#setup" id="nav-setup">Setup</a>
+        <a href="#about" id="nav-about">About</a>
+      </nav>
+      <div class="header-actions">
+        <a href="https://github.com/varunsampath77-web/portsentry" target="_blank" rel="noopener noreferrer" class="btn btn-outline btn-sm" id="nav-github">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0024 12c0-6.63-5.37-12-12-12z"/>
+          </svg>
+          <span>GitHub</span>
+        </a>
+        <button class="mobile-menu-btn" id="mobile-menu-btn" aria-label="Toggle navigation menu" aria-expanded="false">
+          <span></span>
+          <span></span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- Hero Section -->
+    <section class="hero">
+      <div class="container hero-grid">
+        <div class="hero-copy">
+          <p class="eyebrow">Endpoint &amp; Network Intrusion Detection</p>
+          <h1>Catch port scans in real time before reconnaissance becomes a breach.</h1>
+          <p class="hero-lead">
+            PortSentry is a lightweight Windows security daemon written in Python. It pairs classic
+            <strong>honeypot trap ports</strong> with a <strong>psutil sliding-window rate detector</strong>
+            to surface suspicious connection sweeps immediately to your console and CSV audit log.
+          </p>
+          <div class="hero-cta">
+            <a href="#simulator" class="btn btn-primary" id="hero-cta-sim">Try Live Simulator</a>
+            <a href="#setup" class="btn btn-secondary" id="hero-cta-setup">Quick Setup</a>
+          </div>
+          <dl class="hero-metrics">
+            <div>
+              <dt>Trap Listeners</dt>
+              <dd>5 Armed Ports</dd>
+            </div>
+            <div>
+              <dt>Rate Window</dt>
+              <dd>5 Ports / 10s</dd>
+            </div>
+            <div>
+              <dt>Audit Trail</dt>
+              <dd>CSV Timestamped</dd>
+            </div>
+          </dl>
+        </div>
+
+        <div class="hero-instrument" aria-label="Interactive port matrix">
+          <div class="instrument-header">
+            <div class="instrument-title">
+              <span class="status-dot armed" aria-hidden="true"></span>
+              <span>TRAP_PORT_MATRIX</span>
+            </div>
+            <span class="instrument-meta">0.0.0.0 BIND</span>
+          </div>
+          <p class="instrument-hint">Click any armed trap port below to fire a simulated TCP probe:</p>
+          <div class="trap-port-grid" id="hero-port-grid">
+            <button type="button" class="port-node" data-port="21" data-service="FTP" id="hero-port-21">
+              <span class="port-num">:21</span>
+              <span class="port-label">FTP</span>
+              <span class="port-state">ARMED</span>
+            </button>
+            <button type="button" class="port-node" data-port="23" data-service="TELNET" id="hero-port-23">
+              <span class="port-num">:23</span>
+              <span class="port-label">TELNET</span>
+              <span class="port-state">ARMED</span>
+            </button>
+            <button type="button" class="port-node" data-port="8081" data-service="ALT-HTTP" id="hero-port-8081">
+              <span class="port-num">:8081</span>
+              <span class="port-label">ALT-HTTP</span>
+              <span class="port-state">ARMED</span>
+            </button>
+            <button type="button" class="port-node" data-port="8888" data-service="PROXY" id="hero-port-8888">
+              <span class="port-num">:8888</span>
+              <span class="port-label">PROXY</span>
+              <span class="port-state">ARMED</span>
+            </button>
+            <button type="button" class="port-node" data-port="9999" data-service="DEBUG" id="hero-port-9999">
+              <span class="port-num">:9999</span>
+              <span class="port-label">DEBUG</span>
+              <span class="port-state">ARMED</span>
+            </button>
+            <div class="port-node port-node-rate" id="hero-rate-status">
+              <span class="port-num">psutil</span>
+              <span class="port-label">RATE WATCH</span>
+              <span class="port-state" id="hero-rate-count">0 ALERTS</span>
+            </div>
+          </div>
+          <div class="instrument-footer" id="hero-last-event">
+            <span class="mono-muted">Waiting for probe event...</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Interactive Simulator Section -->
+    <section class="section simulator-section" id="simulator">
+      <div class="container">
+        <div class="section-header">
+          <div>
+            <p class="eyebrow">Interactive Sandbox</p>
+            <h2>Live Dual-Engine Detection Simulator</h2>
+          </div>
+          <p class="section-desc">
+            Trigger realistic network scenarios below to watch how PortSentry's trap sockets and
+            10-second sliding-window rate detector classify traffic in real time.
+          </p>
+        </div>
+
+        <div class="simulator-layout">
+          <!-- Controls Column -->
+          <div class="sim-controls-panel">
+            <div class="control-group">
+              <h3>1. Attack &amp; Traffic Scenarios</h3>
+              <div class="scenario-buttons">
+                <button type="button" class="scenario-btn" id="btn-sim-trap">
+                  <span class="scenario-title">Probe Trap Port (:8081)</span>
+                  <span class="scenario-sub">Simulates <code>socket.connect(('127.0.0.1', 8081))</code></span>
+                </button>
+                <button type="button" class="scenario-btn" id="btn-sim-nmap">
+                  <span class="scenario-title">Simulate Nmap Sweep</span>
+                  <span class="scenario-sub">Hits 8 distinct ports in 1.6s from <code>10.42.12.202</code></span>
+                </button>
+                <button type="button" class="scenario-btn" id="btn-sim-burst">
+                  <span class="scenario-title">Bursty Legit Traffic</span>
+                  <span class="scenario-sub">Demonstrates known false-positive rate alert from sync IP</span>
+                </button>
+              </div>
+            </div>
+
+            <div class="control-group">
+              <h3>2. Custom Packet Probe</h3>
+              <form class="custom-probe-form" id="custom-probe-form">
+                <div class="form-row">
+                  <label for="probe-ip">Source IP</label>
+                  <input type="text" id="probe-ip" value="192.168.1.45" placeholder="e.g. 192.168.1.45" required />
+                </div>
+                <div class="form-row">
+                  <label for="probe-port">Target Port</label>
+                  <input type="number" id="probe-port" value="8081" min="1" max="65535" required />
+                </div>
+                <div class="form-actions">
+                  <button type="submit" class="btn btn-primary btn-sm" id="btn-send-probe">Send Probe</button>
+                  <button type="button" class="btn btn-secondary btn-sm" id="btn-reset-sim">Reset Engine</button>
+                </div>
+              </form>
+            </div>
+
+            <div class="control-group">
+              <div class="window-header">
+                <h3>3. Sliding Window Tracker (10s)</h3>
+                <span class="mono-badge" id="window-threshold-badge">Threshold: 5 ports</span>
+              </div>
+              <div class="tracker-list" id="tracker-list">
+                <div class="tracker-empty">No active remote IPs in the current 10-second window.</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Console & Live CSV Column -->
+          <div class="sim-monitor-panel">
+            <div class="console-bezel">
+              <div class="console-topbar">
+                <div class="console-dots" aria-hidden="true">
+                  <span></span><span></span><span></span>
+                </div>
+                <span class="console-title">python portsentry.py — stdout</span>
+                <span class="console-status" id="sim-engine-status">LISTENING</span>
+              </div>
+              <div class="console-output" id="sim-console" aria-live="polite"></div>
+            </div>
+
+            <div class="live-csv-panel">
+              <div class="live-csv-header">
+                <div>
+                  <h3>Live <code>portsentry_log.csv</code> Stream</h3>
+                  <span class="mono-muted" id="sim-event-count">0 events logged</span>
+                </div>
+                <button type="button" class="btn btn-outline btn-sm" id="btn-download-csv">Download CSV</button>
+              </div>
+              <div class="table-wrap">
+                <table class="data-table" id="sim-csv-table">
+                  <thead>
+                    <tr>
+                      <th>Timestamp</th>
+                      <th>Source IP</th>
+                      <th>Port(s)</th>
+                      <th>Detection Method</th>
+                    </tr>
+                  </thead>
+                  <tbody id="sim-csv-body">
+                    <tr class="empty-row">
+                      <td colspan="4">Trigger a scenario or click a trap port to generate live CSV rows.</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Architecture Section -->
+    <section class="section" id="architecture">
+      <div class="container">
+        <div class="section-header">
+          <div>
+            <p class="eyebrow">System Design</p>
+            <h2>Two Independent Detection Engines</h2>
+          </div>
+          <p class="section-desc">
+            Inspect how <code>portsentry.py</code> pairs zero-false-positive honeypot listeners with
+            heuristic connection-rate monitoring.
+          </p>
+        </div>
+
+        <div class="arch-tabs" role="tablist" aria-label="Detection engines">
+          <button type="button" class="arch-tab active" role="tab" aria-selected="true" data-tab="trap" id="tab-trap">
+            01. Trap Ports (Honeypot)
+          </button>
+          <button type="button" class="arch-tab" role="tab" aria-selected="false" data-tab="rate" id="tab-rate">
+            02. Rate-Based Detection (psutil)
+          </button>
+          <button type="button" class="arch-tab" role="tab" aria-selected="false" data-tab="tradeoff" id="tab-tradeoff">
+            03. Known Limitations &amp; Hardening
+          </button>
+        </div>
+
+        <div class="arch-panel active" id="panel-trap" role="tabpanel">
+          <div class="arch-grid">
+            <div class="arch-info">
+              <h3>Zero-False-Positive Tripwires</h3>
+              <p>
+                PortSentry spawns a dedicated daemon thread for each port in
+                <code>TRAP_PORTS = [21, 23, 8081, 8888, 9999]</code>. Each thread binds a TCP socket to
+                <code>0.0.0.0</code> and waits on <code>s.accept()</code>.
+              </p>
+              <ul class="feature-list">
+                <li><strong>Instant Attribution:</strong> Any TCP handshake to a trap port is logged immediately with the remote IP and port.</li>
+                <li><strong>Classic Lineage:</strong> Uses the same tripwire philosophy as the original Unix PortSentry tool.</li>
+                <li><strong>Graceful Fallback:</strong> Catches <code>PermissionError</code> and <code>OSError</code> if a port is already bound or requires Administrator elevation.</li>
+              </ul>
+            </div>
+            <pre class="code-block"><code>def run_trap_port(port: int):
+    s = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
+    s.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
+    s.bind(("0.0.0.0", port))
+    s.listen(5)
+
+    while True:
+        conn, addr = s.accept()
+        ip, src_port = addr
+        log_event(ip, port, "Trap Port")
+        conn.close()</code></pre>
+          </div>
+        </div>
+
+        <div class="arch-panel" id="panel-rate" role="tabpanel" hidden>
+          <div class="arch-grid">
+            <div class="arch-info">
+              <h3>Sliding-Window Connection Polling</h3>
+              <p>
+                A background thread polls <code>psutil.net_connections(kind="tcp")</code> every 2 seconds,
+                recording <code>(local_port, timestamp)</code> tuples per remote IP.
+              </p>
+              <ul class="feature-list">
+                <li><strong>10-Second Window:</strong> Events older than <code>SCAN_WINDOW_SECONDS = 10</code> are pruned on every cycle.</li>
+                <li><strong>Threshold Trigger:</strong> Once an IP touches <code>&gt;= 5</code> distinct local ports within 10s, it is flagged and logged.</li>
+                <li><strong>Deduplicated Alerts:</strong> An <code>already_flagged</code> set prevents spamming duplicate rows for the same scanning host.</li>
+              </ul>
+            </div>
+            <pre class="code-block"><code>recent = [e for e in events if now - e[1] &lt;= SCAN_WINDOW_SECONDS]
+activity[ip] = recent
+distinct_ports = {p for p, t in recent}
+
+if len(distinct_ports) &gt;= SCAN_THRESHOLD_PORTS and ip not in already_flagged:
+    log_event(ip, ",".join(map(str, distinct_ports)), "Rate Detection")
+    already_flagged.add(ip)</code></pre>
+          </div>
+        </div>
+
+        <div class="arch-panel" id="panel-tradeoff" role="tabpanel" hidden>
+          <div class="arch-grid">
+            <div class="arch-info">
+              <h3>Understanding Rate-Detector False Positives</h3>
+              <p>
+                Because the rate detector watches all active TCP sockets on Windows 11, bursty legitimate
+                applications (cloud sync clients, browsers opening parallel streams, or Microsoft/CDN
+                endpoints) can touch 5+ ephemeral local ports within 10 seconds.
+              </p>
+              <ul class="feature-list">
+                <li><strong>Trap Ports:</strong> 0% false-positive rate — nothing legitimate connects to unused trap ports.</li>
+                <li><strong>Production Hardening:</strong> Add trusted CIDR/IP allow-listing, filter by <code>SYN_RECV</code> state, or add cooldown expiry on <code>already_flagged</code>.</li>
+              </ul>
+            </div>
+            <div class="callout-card">
+              <h4>Observed in Real Capture</h4>
+              <p>
+                In the repository's sample <code>portsentry_log.csv</code>, IPv6 CDN and local burst traffic
+                triggered <code>Rate Detection</code> across 6–7 ephemeral ports, while direct probes to
+                <code>127.0.0.1:8081</code> were caught cleanly by <code>Trap Port</code>.
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- CSV Log Inspector Section -->
+    <section class="section logs-section" id="logs">
+      <div class="container">
+        <div class="section-header">
+          <div>
+            <p class="eyebrow">Audit Trail</p>
+            <h2>CSV Log Inspector</h2>
+          </div>
+          <p class="section-desc">
+            Preloaded with real captured events from <code>portsentry_log.csv</code>. You can also load
+            your own CSV file to filter and inspect detections.
+          </p>
+        </div>
+
+        <div class="inspector-toolbar">
+          <div class="filter-pills" role="group" aria-label="Filter by detection method">
+            <button type="button" class="filter-btn active" data-filter="all" id="filter-all">All Events</button>
+            <button type="button" class="filter-btn" data-filter="Trap Port" id="filter-trap">Trap Port</button>
+            <button type="button" class="filter-btn" data-filter="Rate Detection" id="filter-rate">Rate Detection</button>
+          </div>
+          <div class="inspector-actions">
+            <input type="search" id="log-search" placeholder="Search IP or port..." aria-label="Search logs by IP or port" />
+            <label class="btn btn-secondary btn-sm file-upload-label" for="csv-file-input">
+              Load CSV File
+              <input type="file" id="csv-file-input" accept=".csv,text/csv" hidden />
+            </label>
+          </div>
+        </div>
+
+        <div class="table-wrap card-surface">
+          <table class="data-table" id="inspector-table">
+            <thead>
+              <tr>
+                <th>Timestamp</th>
+                <th>Source IP</th>
+                <th>Port(s)</th>
+                <th>Detection Method</th>
+              </tr>
+            </thead>
+            <tbody id="inspector-body"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- Setup & Testing Section -->
+    <section class="section" id="setup">
+      <div class="container">
+        <div class="section-header">
+          <div>
+            <p class="eyebrow">Deployment</p>
+            <h2>Setup &amp; Verification</h2>
+          </div>
+          <p class="section-desc">
+            Run PortSentry locally on Windows 11 (recommended as Administrator for binding lower trap ports
+            like <code>21</code> and <code>23</code>).
+          </p>
+        </div>
+
+        <div class="setup-grid">
+          <div class="setup-card">
+            <span class="step-num">01</span>
+            <h3>Install &amp; Launch</h3>
+            <p>Install <code>psutil</code> for live connection inspection and start the daemon.</p>
+            <div class="cmd-box">
+              <code id="cmd-install">pip install psutil &amp;&amp; python portsentry.py</code>
+              <button type="button" class="copy-btn" data-copy="cmd-install" id="copy-install">Copy</button>
+            </div>
+          </div>
+
+          <div class="setup-card">
+            <span class="step-num">02</span>
+            <h3>Test Trap Ports</h3>
+            <p>Open a one-line TCP socket to port <code>8081</code> and verify the instant alert.</p>
+            <div class="cmd-box">
+              <code id="cmd-trap">python -c "import socket; s=socket.socket(); s.connect(('127.0.0.1', 8081))"</code>
+              <button type="button" class="copy-btn" data-copy="cmd-trap" id="copy-trap">Copy</button>
+            </div>
+          </div>
+
+          <div class="setup-card">
+            <span class="step-num">03</span>
+            <h3>Test Rate Detector</h3>
+            <p>Sweep ports 1–100 with <code>nmap</code> to trigger the 5-port / 10s threshold.</p>
+            <div class="cmd-box">
+              <code id="cmd-nmap">nmap -p 1-100 127.0.0.1</code>
+              <button type="button" class="copy-btn" data-copy="cmd-nmap" id="copy-nmap">Copy</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- About Project & Author Section -->
+    <section class="section about-section" id="about">
+      <div class="container about-grid">
+        <div class="about-project">
+          <p class="eyebrow">About the Project</p>
+          <h2>Part of an Endpoint + Network Security Toolset</h2>
+          <p>
+            PortSentry was built as a focused, readable network intrusion detector for Windows 11.
+            Rather than relying on heavy packet-capture drivers, it demonstrates how Python's built-in
+            <code>socket</code> and <code>threading</code> modules combined with <code>psutil</code> can
+            surface reconnaissance activity in real time.
+          </p>
+          <p>
+            It serves as the network-layer companion to the <strong>USB Threat Detector</strong> project,
+            forming a practical host-defense toolkit covering both physical peripheral vectors and
+            network port-scanning probes.
+          </p>
+          <div class="tech-pills">
+            <span>Python 3</span>
+            <span>socket</span>
+            <span>threading</span>
+            <span>psutil</span>
+            <span>CSV Logging</span>
+            <span>Windows 11</span>
+          </div>
+        </div>
+
+        <aside class="author-card" aria-label="About the author">
+          <div class="author-header">
+            <div class="author-avatar" aria-hidden="true">VS</div>
+            <div>
+              <p class="author-kicker">Created &amp; Maintained By</p>
+              <h3>Varun Sampath</h3>
+              <p class="author-handle">@varunsampath77-web</p>
+            </div>
+          </div>
+          <p class="author-bio">
+            Developer focused on practical cybersecurity tooling, Windows endpoint defense, and network
+            telemetry. Building lightweight, transparent security utilities that are easy to audit,
+            test, and extend.
+          </p>
+          <div class="author-links">
+            <a href="https://github.com/varunsampath77-web" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-sm" id="author-github-profile">
+              GitHub Profile
+            </a>
+            <a href="https://github.com/varunsampath77-web/portsentry" target="_blank" rel="noopener noreferrer" class="btn btn-outline btn-sm" id="author-repo-link">
+              Source Repository
+            </a>
+          </div>
+        </aside>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <p>PortSentry &mdash; Built by <a href="https://github.com/varunsampath77-web" target="_blank" rel="noopener noreferrer">Varun Sampath</a></p>
+      <p class="mono-muted">Trap Ports: 21, 23, 8081, 8888, 9999 &middot; Rate Window: 5 ports / 10s</p>
+    </div>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>
